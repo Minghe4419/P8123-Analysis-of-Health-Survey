@@ -1,0 +1,73 @@
+---
+title: "P8123 HW1"
+author: "Minghe Wang"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(dplyr)
+```
+
+# 1
+
+```{r q1}
+sbp_df <- read.csv("HW1dataQ1.csv")
+ids <- c(179, 118, 70, 124, 172, 24, 113, 106, 55, 88, 
+                   4, 128, 191, 84, 94, 97, 137, 100, 154, 92)
+sorted_ids <- sort(ids)
+
+n <- 20
+N <- 200
+f <- n/N
+sbp_samp <- sbp_df %>% filter(ID %in% ids) 
+samp_mean <- mean(sbp_samp$SBP)
+samp_variance <- (1-f) * var(sbp_samp$SBP) / n
+cv <- sqrt(samp_variance) / samp_mean
+moe <- qt(0.975, df = 19) * sqrt(samp_variance)
+
+n_new <- 50
+f_new <- 50 / N
+samp_variance_50 <- (1-f_new) * var(sbp_samp$SBP) / n_new
+
+set.seed(8123)
+ids2 <- sample(1:N, n, replace = FALSE)
+sorted_ids2 <- sort(ids2)
+```
+
+(a) IDs of the selected samples are `r sorted_ids`
+
+(b) Sample mean is `r samp_mean`
+
+(c) Sample variance is `r samp_variance`
+
+(d) Coefficient of variance is `r cv`
+
+(e) Margin of error is `r moe`
+
+(f) Estimated variance is `r samp_variance_50`
+
+(g) Using `sample`, we have `r sorted_ids2`
+
+# 2
+
+```{r q2}
+n_h <- c(1347, 163, 1095)
+W <- c(0.5, 0.1, 0.4)
+mean_h <- c(7.63, 7.74, 6.55)
+SE_h <- c(0.15, 0.35, 0.11)
+
+yBar_strat <- sum(W * mean_h)
+yBar_strat_variance <- sum((W^2) * (SE_h^2))
+yBar_strat_se <- sqrt(yBar_strat_variance)
+
+t_scr <- qt(0.975, sum(n_h)-3)
+ci <- c(yBar_strat - t_scr*yBar_strat_se, yBar_strat + t_scr*yBar_strat_se)
+```
+
+(a) Mean longest continuous time: `r yBar_strat`
+
+(b) 95% CI is `r ci`
+
+(c) One of the advantages of Stratified Sampling over SRS is it avoids selecting samples which are poorly distributed in the population such as the Anesthesiology resident group(only 10% of the population).
